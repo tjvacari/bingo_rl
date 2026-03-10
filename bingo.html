@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Bingo Rocket</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    text-align:center;
+}
+
+h1{
+    margin-top:20px;
+    font-size:32px;
+}
+
+#bingo{
+    width:90%;
+    max-width:600px;
+    margin:30px auto;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+.casa{
+    background:#1c1c1c;
+    border-radius:12px;
+    padding:18px;
+    min-height:80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    cursor:pointer;
+    border:2px solid #444;
+    transition:0.2s;
+}
+
+.casa:hover{
+    transform:scale(1.05);
+}
+
+.marcado{
+    background:#00c853;
+    border-color:#00ff88;
+    color:#002b12;
+    font-weight:bold;
+}
+
+button{
+    padding:12px 22px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    background:#00aaff;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0088cc;
+}
+
+#bingoMsg{
+    font-size:28px;
+    margin-top:15px;
+    color:#00ffae;
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Bingo Rocket</h1>
+
+<button onclick="novaCartela()">Nova Cartela</button>
+
+<div id="bingo"></div>
+
+<div id="bingoMsg">🏆 BINGO!</div>
+
+<script>
+
+const frases = [
+"Olha minha duplinha",
+"Cadê meu time?",
+"Eu tenho que cruzar e chutar",
+"É skill bebê",
+"Não consigo jogar",
+"O neurônio compartilhado",
+"Eu tenho que fazer tudo",
+"Só ficam me chutando",
+"Tirou a bola do meu Double tap",
+"Vamo time",
+"Os câmera Man",
+"Chuta chuta chuta",
+"Roubou meu boost",
+"Pegou o boost agora faz",
+"Óia os 2 patetas parados ali no gol",
+"Nossa, muito bem posicionado"
+];
+
+function shuffle(array){
+    let arr=[...array];
+    for(let i=arr.length-1;i>0;i--){
+        let j=Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+}
+
+function gerarCartela(){
+
+    let cartela = JSON.parse(localStorage.getItem("bingoCartela"));
+
+    if(!cartela){
+        cartela = shuffle(frases).slice(0,16);
+        localStorage.setItem("bingoCartela",JSON.stringify(cartela));
+    }
+
+    let marcados = JSON.parse(localStorage.getItem("bingoMarcados")) || [];
+
+    const grid=document.getElementById("bingo");
+    grid.innerHTML="";
+
+    cartela.forEach((frase,i)=>{
+
+        const div=document.createElement("div");
+        div.className="casa";
+        div.innerText=frase;
+
+        if(marcados.includes(i)){
+            div.classList.add("marcado");
+        }
+
+        div.onclick=()=>{
+
+            div.classList.toggle("marcado");
+
+            if(div.classList.contains("marcado")){
+                marcados.push(i);
+            }else{
+                marcados=marcados.filter(x=>x!==i);
+            }
+
+            localStorage.setItem("bingoMarcados",JSON.stringify(marcados));
+
+            checarBingo();
+        }
+
+        grid.appendChild(div);
+
+    });
+
+    checarBingo();
+}
+
+function checarBingo(){
+
+    let marcados = JSON.parse(localStorage.getItem("bingoMarcados")) || [];
+
+    const m = Array(16).fill(0);
+
+    marcados.forEach(i=>m[i]=1);
+
+    const linhas = [
+        [0,1,2,3],
+        [4,5,6,7],
+        [8,9,10,11],
+        [12,13,14,15],
+        [0,4,8,12],
+        [1,5,9,13],
+        [2,6,10,14],
+        [3,7,11,15],
+        [0,5,10,15],
+        [3,6,9,12]
+    ];
+
+    let bingo=false;
+
+    linhas.forEach(l=>{
+        if(m[l[0]] && m[l[1]] && m[l[2]] && m[l[3]]){
+            bingo=true;
+        }
+    });
+
+    const msg=document.getElementById("bingoMsg");
+
+    if(bingo){
+        msg.style.display="block";
+    }else{
+        msg.style.display="none";
+    }
+
+}
+
+function novaCartela(){
+
+    localStorage.removeItem("bingoCartela");
+    localStorage.removeItem("bingoMarcados");
+
+    gerarCartela();
+}
+
+gerarCartela();
+
+</script>
+
+</body>
+</html>
+
